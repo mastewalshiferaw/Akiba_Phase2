@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ mode }} Documents</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; }
+        nav a { margin-right: 1rem; }
+        table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f4f4f4; }
+    </style>
+</head>
+<body>
+    <h1>Knowledge Base Documents ({{ mode }})</h1>
+    <nav>
+        <a href="{% url 'documents-unoptimized' %}">Unoptimized View (N+1)</a>
+        <a href="{% url 'documents-optimized' %}">Optimized View</a>
+    </nav>
+    <p>Showing {{ documents|length }} documents.</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Tags</th>
+                <th>Published</th>
+                <th>Views</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doc in documents %}
+            <tr>
+                <td>{{ doc.title }}</td>
+                <td>{{ doc.author.username }}</td>
+                <td>{{ doc.category.name|default:"Uncategorized" }}</td>
+                <td>
+                    {% for tag in doc.tags.all %}
+                        {{ tag.name }}{% if not forloop.last %}, {% endif %}
+                    {% empty %}
+                        No tags
+                    {% endfor %}
+                </td>
+                <td>{{ doc.is_published }}</td>
+                <td>{{ doc.views }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
